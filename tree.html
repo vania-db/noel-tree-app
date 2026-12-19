@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:;"
+  />
+  <title>Árbol de Navidad — Colgar o Abrir Cartas</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="tree-canvas" aria-hidden="true"></canvas>
+
+  <main class="panel-shell">
+    <section class="card">
+      <div class="top-bar">
+        <h1 id="tree-title">Árbol <span id="tree-code-label"></span></h1>
+        <a href="index.html" class="mini-link">Crear otro árbol</a>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-hang" type="button" class="tab active">Colgar carta</button>
+        <button id="tab-open" type="button" class="tab">Abrir cartas (24 dic · 8 AM CDMX)</button>
+      </div>
+
+      <!-- FASE 1 y 2: Objeto personalizado (5 opciones) + carta -->
+      <form id="hang-letter-form" class="form-grid">
+        <label>
+          Tu nombre
+          <input id="sender-name" type="text" maxlength="80" required />
+        </label>
+
+        <div class="grid-2">
+          <label>
+            Objeto en el árbol
+            <select id="object-type">
+              <option value="sobre">Sobre incrustado</option>
+              <option value="caja">Caja de regalo</option>
+              <option value="bota">Bota navideña</option>
+            </select>
+          </label>
+          <label>
+            1. Color
+            <select id="opt-color">
+              <option value="#d62828">Carmesí</option>
+              <option value="#f4c430">Dorado</option>
+              <option value="#1d4ed8">Azul noche</option>
+              <option value="#15803d">Verde abeto</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>
+            2. Estilo
+            <select id="opt-style">
+              <option value="clasico">Clásico</option>
+              <option value="holo">Futurista / Holo</option>
+              <option value="artesanal">Artesanal</option>
+            </select>
+          </label>
+          <label>
+            3. Material
+            <select id="opt-material">
+              <option value="papel">Papel satinado</option>
+              <option value="terciopelo">Terciopelo</option>
+              <option value="metal">Metalizado</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>
+            4. Forma
+            <select id="opt-shape">
+              <option value="estandar">Estándar</option>
+              <option value="redondeada">Redondeada</option>
+              <option value="estrella">Con detalle estrella</option>
+            </select>
+          </label>
+          <label>
+            5. Acabado / Lazo
+            <select id="opt-finish">
+              <option value="lazo-oro">Lazo dorado</option>
+              <option value="escarcha">Escarcha</option>
+              <option value="sello">Sello lacre</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Tu carta (hasta 6 000 caracteres)
+          <textarea id="letter-message" rows="6" maxlength="6000" required></textarea>
+        </label>
+
+        <button type="submit" class="btn-primary">Dejar carta en el árbol</button>
+        <p id="hang-status" class="status-msg hidden"></p>
+      </form>
+
+      <!-- Apertura el 24 de diciembre 8:00 AM CDMX -->
+      <div id="open-tree-panel" class="hidden">
+        <p id="unlock-countdown" class="muted"></p>
+        <form id="unlock-tree-form" class="form-grid">
+          <label>
+            Código secreto del dueño
+            <input id="owner-secret-input" type="text" maxlength="32" required />
+          </label>
+          <button type="submit" class="btn-primary">Desbloquear cartas</button>
+        </form>
+        <p id="unlock-error" class="error-text hidden"></p>
+        <div id="letters-list" class="letters-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/open-tree.js"></script>
+</body>
+</html>

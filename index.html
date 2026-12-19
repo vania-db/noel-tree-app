@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:;"
+  />
+  <title>Noel Tree App — Crea tu Árbol 3D</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="tree-canvas" aria-hidden="true"></canvas>
+
+  <main class="panel-shell">
+    <section class="card">
+      <span class="badge">✦ NUEVO REPO · V2</span>
+      <h1>Crea tu Árbol de Navidad</h1>
+      <p class="muted">
+        Personaliza el árbol, genera tu enlace público y guarda tu código secreto para abrir las cartas el 24 de diciembre (8:00 AM, CDMX).
+      </p>
+
+      <form id="create-tree-form" class="form-grid">
+        <label>
+          Tu nombre
+          <input id="owner-name" type="text" maxlength="80" placeholder="Ej. Vania" required />
+        </label>
+
+        <label>
+          Código secreto (solo para ti)
+          <input id="secret-code" type="text" maxlength="32" placeholder="Ej. MI-CLAVE-26" required />
+        </label>
+
+        <div class="grid-3">
+          <label>
+            Color del árbol
+            <select id="tree-color">
+              <option value="pino">Verde pino</option>
+              <option value="nevado">Verde nevado</option>
+              <option value="aurora">Azul aurora</option>
+            </select>
+          </label>
+
+          <label>
+            Tipo de esferas
+            <select id="ornament-type">
+              <option value="clasicas">Clásicas doradas</option>
+              <option value="perlas">Perlas invernales</option>
+              <option value="neón">Cristal holográfico</option>
+            </select>
+          </label>
+
+          <label>
+            Luces
+            <select id="light-type">
+              <option value="calidas">Cálidas</option>
+              <option value="multicromas">Multicolor</option>
+              <option value="hielo">Cian futurista</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Crear árbol y generar códigos</button>
+      </form>
+
+      <div id="codes-result" class="codes-box hidden">
+        <h2>Guarda tus códigos de acceso</h2>
+        <p class="warning-text">
+          Si pierdes el código secreto, no podrás abrir las cartas el 24 de diciembre.
+        </p>
+
+        <div class="code-row">
+          <span>Código secreto (NO compartir):</span>
+          <strong id="out-secret"></strong>
+        </div>
+        <div class="code-row">
+          <span>Código del árbol (compartible):</span>
+          <strong id="out-public"></strong>
+        </div>
+        <div class="code-row">
+          <span>Enlace para amigos/familia:</span>
+          <input id="out-link" type="text" readonly />
+        </div>
+
+        <div class="actions-row">
+          <button id="download-card-btn" type="button" class="btn-secondary">Guardar como imagen</button>
+          <a id="go-tree-link" href="#" class="btn-primary">Ir a mi árbol</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/create-tree.js"></script>
+</body>
+</html>
