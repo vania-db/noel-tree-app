@@ -1,74 +1,96 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { renderTreeSvg, renderHangedSlots } from "./tree-visual.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, UNLOCK_ISO_CDMX, isSupabaseConfigured } from "./config.js";
+import { LIMITS, ALLOWED, sanitizeText, pickAllowed, pickHexColor } from "./security.js";
+import { createEditorialTreeScene } from "./tree-visual.js";
 
-let currentTreeConfig = { color: "pino", ornamentType: "clasicas", lightType: "calidas" };
-let hangedCount = 0;
-
-function refreshTreeVisual() {
-  renderTreeSvg("hang-tree-svg", currentTreeConfig);
-  renderHangedSlots("hang-slots-layer", hangedCount);
-  const countEl = document.getElementById("hang-count");
-  if (countEl) countEl.textContent = String(hangedCount);
-}
-
-refreshTreeVisual();
-
-
-const params = new URLSearchParams(location.search);
-const treeCode = (params.get("t") || "demo").toLowerCase();
+const params = new URLSearchParams(window.location.search);
+const rawCode = (params.get("t") || "demo").toLowerCase();
+const treeCode = ALLOWED.treeCode.test(rawCode) ? rawCode : "demo";
 document.getElementById("tree-code-label").textContent = treeCode;
+
+const stage = document.getElementById("editorial-3d-stage");
+const sceneApi = createEditorialTreeScene(stage, { shape: "cubo", material: "brillante", color: "#b92b27" });
 
 const tabHang = document.getElementById("tab-hang");
 const tabOpen = document.getElementById("tab-open");
 const hangForm = document.getElementById("hang-letter-form");
 const openPanel = document.getElementById("open-tree-panel");
 
-tabHang.onclick = () => {
-  tabHang.classList.add("active"); tabOpen.classList.remove("active");
-  hangForm.classList.remove("hidden"); openPanel.classList.add("hidden");
-};
-tabOpen.onclick = () => {
-  tabOpen.classList.add("active"); tabHang.classList.remove("active");
-  openPanel.classList.remove("hidden"); hangForm.classList.add("hidden");
-};
+tabHang.addEventListener("click", () => {
+  tabHang.classList.add("is-active");
+  tabOpen.classList.remove("is-active");
+  hangForm.classList.remove("hidden");
+  openPanel.classList.add("hidden");
+});
 
-// Cuenta atrás visual hacia 24 de diciembre 08:00 AM Ciudad de México (-06:00)
-const unlockDate = new Date("2026-12-24T08:00:00-06:00");
+tabOpen.addEventListener("click", () => {
+  tabOpen.classList.add("is-active");
+  tabHang.classList.remove("is-active");
+  openPanel.classList.remove("hidden");
+  hangForm.classList.add("hidden");
+});
+
+const unlockDate = new Date(UNLOCK_ISO_CDMX);
 document.getElementById("unlock-countdown").textContent =
   `Apertura programada: ${unlockDate.toLocaleString("es-MX", { timeZone: "America/Mexico_City" })}`;
 
+const shapeEl = document.getElementById("opt-shape");
+const materialEl = document.getElementById("opt-material");
+const colorEl = document.getElementById("opt-color");
+
+function syncHeroBox() {
+  sceneApi.updateBox({
+    shape: pickAllowed(shapeEl.value, ALLOWED.shape, "cubo"),
+    material: pickAllowed(materialEl.value, ALLOWED.material, "brillante"),
+    color: pickHexColor(colorEl.value, "#b92b27")
+  });
+}
+
+[shapeEl, materialEl, colorEl].forEach((el) => el.addEventListener("change", syncHeroBox));
+
 hangForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const statusEl = document.getElementById("hang-status");
+  statusEl.classList.add("hidden");
+
+  const sender = sanitizeText(document.getElementById("sender-name").value, LIMITS.name);
+  const msg = sanitizeText(document.getElementById("letter-message").value, LIMITS.message);
+  if (!sender || !msg) return;
+
   const payload = {
     tree_code: treeCode,
-    sender_name: document.getElementById("sender-name").value.trim(),
-    object_type: document.getElementById("object-type").value,
+    sender_name: sender,
+    object_type: pickAllowed(document.getElementById("object-type").value, ALLOWED.objectType, "caja"),
     object_config: {
-      color: document.getElementById("opt-color").value,
-      style: document.getElementById("opt-style").value,
-      material: document.getElementById("opt-material").value,
-      shape: document.getElementById("opt-shape").value,
-      finish: document.getElementById("opt-finish").value
+      shape: pickAllowed(shapeEl.value, ALLOWED.shape, "cubo"),
+      material: pickAllowed(materialEl.value, ALLOWED.material, "brillante"),
+      color: pickHexColor(colorEl.value, "#b92b27"),
+      finish: pickAllowed(document.getElementById("opt-finish").value, ALLOWED.finish, "lazo-oro")
     },
-    message: document.getElementById("letter-message").value.trim()
+    message: msg
   };
 
-  const statusEl = document.getElementById("hang-status");
-  if (!SUPABASE_URL.includes("TU-PROYECTO")) {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/hang-letter`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-      statusEl.textContent = "No se pudo colgar la carta.";
-      statusEl.classList.remove("hidden");
-      return;
-    }
+  if (!isSupabaseConfigured()) {
+    statusEl.textContent = "Configura Supabase en js/config.js para guardar cartas en el servidor.";
+    statusEl.classList.remove("hidden");
+    return;
   }
-  statusEl.textContent = `¡Carta colgada en un(a) ${payload.object_type} personalizada! Se abrirá el 24 de diciembre a las 8:00 AM (CDMX).`;
+
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/hang-letter`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    statusEl.textContent = "No se pudo colgar la carta.";
+    statusEl.classList.remove("hidden");
+    return;
+  }
+
+  statusEl.textContent = "Carta colgada. Se abrirá el 24 de diciembre a las 8:00 AM (CDMX).";
   statusEl.classList.remove("hidden");
   hangForm.reset();
+  syncHeroBox();
 });
 
 document.getElementById("unlock-tree-form").addEventListener("submit", async (e) => {
@@ -78,51 +100,34 @@ document.getElementById("unlock-tree-form").addEventListener("submit", async (e)
   errEl.classList.add("hidden");
   listEl.textContent = "";
 
-  const secretCode = document.getElementById("owner-secret-input").value.trim().toUpperCase();
+  const secretCode = sanitizeText(document.getElementById("owner-secret-input").value, LIMITS.code).toUpperCase();
+  if (!isSupabaseConfigured()) {
+    errEl.textContent = "La apertura y validación horaria requieren la Edge Function open-tree en Supabase.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
   const res = await fetch(`${SUPABASE_URL}/functions/v1/open-tree`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
     body: JSON.stringify({ tree_code: treeCode, secret_code: secretCode })
   });
 
-  const data = await res.json();
-  if (!res.ok) {
-    errEl.textContent = data.error || "Aún no es hora o el código es incorrecto.";
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !Array.isArray(data.letters)) {
+    errEl.textContent = typeof data.error === "string" ? data.error.slice(0, 140) : "Aún no es hora o el código es incorrecto.";
     errEl.classList.remove("hidden");
     return;
   }
 
   data.letters.forEach((l) => {
-    const div = document.createElement("article");
-    div.className = "letter-item";
-    const h = document.createElement("strong"); h.textContent = `De: ${l.sender_name} (${l.object_type})`;
-    const p = document.createElement("p"); p.textContent = l.message;
-    div.append(h, p);
-    listEl.appendChild(div);
+    const card = document.createElement("article");
+    card.className = "ed-letter-card";
+    const title = document.createElement("strong");
+    title.textContent = `${sanitizeText(l.sender_name, LIMITS.name)} · ${sanitizeText(l.object_type, 20)}`;
+    const body = document.createElement("p");
+    body.textContent = sanitizeText(l.message, LIMITS.message);
+    card.append(title, body);
+    listEl.appendChild(card);
   });
 });
-import { createEditorialTreeScene } from "./tree-visual.js";
-
-const stage = document.getElementById("editorial-3d-stage");
-const sceneApi = createEditorialTreeScene(stage, {
-  shape: "cubo",
-  material: "brillante",
-  color: "#b92b27"
-});
-
-const current = { shape: "cubo", material: "brillante", color: "#b92b27" };
-
-function bindGroup(selector, key) {
-  document.querySelectorAll(selector).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(selector).forEach((el) => el.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      current[key] = btn.dataset.value;
-      sceneApi.updateBox(current);
-    });
-  });
-}
-
-bindGroup("[data-shape]", "shape");
-bindGroup("[data-material]", "material");
-bindGroup("[data-seal-color]", "color");

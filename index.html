@@ -5,195 +5,122 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:;"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self';"
   />
-  <title>Noel Tree App — Crea tu Árbol 3D</title>
+  <title>Noel Tree App — Configurador 3D</title>
   <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/editorial-configurator.css" />
-
+  <link rel="stylesheet" href="css/editorial-configurator.css" />
 </head>
-<body>
-  <canvas id="tree-canvas" aria-hidden="true"></canvas>
+<body class="editorial-body">
+  <div class="editorial-shell">
+    <section id="editorial-3d-stage" class="editorial-stage" aria-label="Vista 3D del árbol y regalos"></section>
 
-  <main class="panel-shell">
-    <section class="card">
-      <span class="badge">✦ NUEVO REPO · V2</span>
-      <h1>Crea tu Árbol de Navidad</h1>
-      <p class="muted">
-        Personaliza el árbol, genera tu enlace público y guarda tu código secreto para abrir las cartas el 24 de diciembre (8:00 AM, CDMX).
-      </p>
+    <aside class="editorial-panel">
+      <header class="editorial-header">
+        <div>
+          <h1 class="editorial-title">Tu árbol de Navidad</h1>
+          <p class="editorial-subtitle">Decora tu árbol y genera tu doble código</p>
+        </div>
+        <a href="tree.html?t=demo" class="ed-link">Abrir árbol</a>
+      </header>
 
-      <form id="create-tree-form" class="form-grid">
-        <label>
-          Tu nombre
-          <input id="owner-name" type="text" maxlength="80" placeholder="Ej. Vania" required />
-        </label>
-
-        <label>
-          Código secreto (solo para ti)
-          <input id="secret-code" type="text" maxlength="32" placeholder="Ej. MI-CLAVE-26" required />
-        </label>
-
-
-
-        <div class="tree-builder-grid">
-  <div class="tree-preview-stage" aria-label="Vista previa del árbol">
-    <svg id="live-tree-svg" viewBox="0 0 280 340" role="img" aria-label="Árbol de Navidad interactivo">
-      <ellipse cx="140" cy="316" rx="72" ry="12" fill="rgba(0,0,0,0.35)" />
-      <rect x="122" y="272" width="36" height="40" rx="5" fill="#6b3e26" />
-      <polygon id="tree-tier-3" points="140,145 48,282 232,282" fill="#15803d" />
-      <polygon id="tree-tier-2" points="140,86 68,204 212,204" fill="#166534" />
-      <polygon id="tree-tier-1" points="140,34 88,124 192,124" fill="#14532d" />
-      <g id="tree-snow-caps" class="hidden">
-        <path d="M98,108 Q140,122 182,108" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
-        <path d="M78,188 Q140,206 202,188" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
-      </g>
-      <g id="tree-lights-layer"></g>
-      <g id="tree-ornaments-layer"></g>
-      <polygon points="140,12 147,28 164,28 150,38 155,54 140,44 125,54 130,38 116,28 133,28" fill="#f4c430" />
-    </svg>
-  </div>
-
-  <div class="tree-controls">
-    <div class="swatch-group">
-      <span class="group-label">Árbol</span>
-      <div class="swatch-row" data-target="tree-color">
-        <button type="button" class="swatch active" data-value="pino">🌲 Pino</button>
-        <button type="button" class="swatch" data-value="nevado">❄️ Nevado</button>
-        <button type="button" class="swatch" data-value="aurora">🌌 Aurora</button>
+      <div class="ed-mode-tabs" role="tablist">
+        <button type="button" class="ed-mode-tab is-active" data-mode-tab="tree">Árbol</button>
+        <button type="button" class="ed-mode-tab" data-mode-tab="box">Caja</button>
       </div>
-    </div>
 
-    <div class="swatch-group">
-      <span class="group-label">Esferas</span>
-      <div class="swatch-row" data-target="ornament-type">
-        <button type="button" class="swatch active" data-value="clasicas">🟡 Clásicas</button>
-        <button type="button" class="swatch" data-value="perlas">⚪ Perlas</button>
-        <button type="button" class="swatch" data-value="neon">💎 Holo</button>
+      <div id="panel-tree-options" class="ed-block">
+        <div class="ed-section-label">Estilo del árbol</div>
+        <div class="ed-tree-grid">
+          <button type="button" class="ed-tree-opt is-active" data-tree-color="pino">Pino clásico</button>
+          <button type="button" class="ed-tree-opt" data-tree-color="nevado">Escarcha</button>
+          <button type="button" class="ed-tree-opt" data-tree-color="aurora">Aurora</button>
+          <button type="button" class="ed-tree-opt" data-tree-lights="hielo">Luces cian</button>
+        </div>
+        <div class="ed-section-label" style="margin-top:0.75rem;">Esferas</div>
+        <div class="ed-shape-grid">
+          <button type="button" class="ed-shape-btn is-active" data-ornament="clasicas">Doradas</button>
+          <button type="button" class="ed-shape-btn" data-ornament="perlas">Perlas</button>
+          <button type="button" class="ed-shape-btn" data-ornament="neon">Holo</button>
+          <button type="button" class="ed-shape-btn" data-lights="multicromas">Multi</button>
+        </div>
       </div>
-    </div>
 
-    <div class="swatch-group">
-      <span class="group-label">Luces</span>
-      <div class="swatch-row" data-target="light-type">
-        <button type="button" class="swatch active" data-value="calidas">✨ Cálidas</button>
-        <button type="button" class="swatch" data-value="multicromas">🌈 Multi</button>
-        <button type="button" class="swatch" data-value="hielo">🩵 Cian</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Inputs ocultos para mantener compatibilidad con create-tree.js -->
-<input type="hidden" id="tree-color" value="pino" />
-<input type="hidden" id="ornament-type" value="clasicas" />
-<input type="hidden" id="light-type" value="calidas" />
-
-
-<div class="tree-builder-grid">
-  <div class="tree-preview-stage" aria-label="Vista previa del árbol">
-    <svg id="live-tree-svg" viewBox="0 0 280 340" role="img" aria-label="Árbol de Navidad interactivo">
-      <ellipse cx="140" cy="316" rx="72" ry="12" fill="rgba(0,0,0,0.35)" />
-      <rect x="122" y="272" width="36" height="40" rx="5" fill="#6b3e26" />
-      <polygon id="tree-tier-3" points="140,145 48,282 232,282" fill="#15803d" />
-      <polygon id="tree-tier-2" points="140,86 68,204 212,204" fill="#166534" />
-      <polygon id="tree-tier-1" points="140,34 88,124 192,124" fill="#14532d" />
-      <g id="tree-snow-caps" class="hidden">
-        <path d="M98,108 Q140,122 182,108" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
-        <path d="M78,188 Q140,206 202,188" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
-      </g>
-      <g id="tree-lights-layer"></g>
-      <g id="tree-ornaments-layer"></g>
-      <polygon points="140,12 147,28 164,28 150,38 155,54 140,44 125,54 130,38 116,28 133,28" fill="#f4c430" />
-    </svg>
-  </div>
-
-  <div class="tree-controls">
-    <div class="swatch-group">
-      <span class="group-label">Árbol</span>
-      <div class="swatch-row" data-target="tree-color">
-        <button type="button" class="swatch active" data-value="pino">🌲 Pino</button>
-        <button type="button" class="swatch" data-value="nevado">❄️ Nevado</button>
-        <button type="button" class="swatch" data-value="aurora">🌌 Aurora</button>
-      </div>
-    </div>
-
-    <div class="swatch-group">
-      <span class="group-label">Esferas</span>
-      <div class="swatch-row" data-target="ornament-type">
-        <button type="button" class="swatch active" data-value="clasicas">🟡 Clásicas</button>
-        <button type="button" class="swatch" data-value="perlas">⚪ Perlas</button>
-        <button type="button" class="swatch" data-value="neon">💎 Holo</button>
-      </div>
-    </div>
-
-    <div class="swatch-group">
-      <span class="group-label">Luces</span>
-      <div class="swatch-row" data-target="light-type">
-        <button type="button" class="swatch active" data-value="calidas">✨ Cálidas</button>
-        <button type="button" class="swatch" data-value="multicromas">🌈 Multi</button>
-        <button type="button" class="swatch" data-value="hielo">🩵 Cian</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Inputs ocultos para mantener compatibilidad con create-tree.js -->
-<input type="hidden" id="tree-color" value="pino" />
-<input type="hidden" id="ornament-type" value="clasicas" />
-<input type="hidden" id="light-type" value="calidas" />
-
-
-          <label>
-            Tipo de esferas
-            <select id="ornament-type">
-              <option value="clasicas">Clásicas doradas</option>
-              <option value="perlas">Perlas invernales</option>
-              <option value="neón">Cristal holográfico</option>
-            </select>
-          </label>
-
-          <label>
-            Luces
-            <select id="light-type">
-              <option value="calidas">Cálidas</option>
-              <option value="multicromas">Multicolor</option>
-              <option value="hielo">Cian futurista</option>
-            </select>
-          </label>
+      <div id="panel-box-options" class="ed-block hidden">
+        <div class="ed-section-label">Forma</div>
+        <div class="ed-shape-grid">
+          <button type="button" class="ed-shape-btn is-active" data-shape="cubo">Cubo</button>
+          <button type="button" class="ed-shape-btn" data-shape="alta">Alta</button>
+          <button type="button" class="ed-shape-btn" data-shape="plana">Plana</button>
+          <button type="button" class="ed-shape-btn" data-shape="sombrerera">Sombrerera</button>
         </div>
 
-        <button type="submit" class="btn-primary">Crear árbol y generar códigos</button>
+        <div class="ed-section-label" style="margin-top:0.75rem;">Material</div>
+        <div class="ed-material-grid">
+          <button type="button" class="ed-mat-btn" data-material="mate"><strong>Mate</strong><em>aterciopelado</em></button>
+          <button type="button" class="ed-mat-btn is-active" data-material="brillante"><strong>Brillante</strong><em>couché</em></button>
+          <button type="button" class="ed-mat-btn" data-material="metalizado"><strong>Metalizado</strong><em>espejo</em></button>
+          <button type="button" class="ed-mat-btn" data-material="holografico"><strong>Holográfico</strong><em>tornasol</em></button>
+          <button type="button" class="ed-mat-btn" data-material="lunares"><strong>Lunares</strong><em>clásico</em></button>
+          <button type="button" class="ed-mat-btn" data-material="rayas"><strong>Rayas</strong><em>caramelo</em></button>
+          <button type="button" class="ed-mat-btn" data-material="escoces"><strong>Escocés</strong><em>tartán</em></button>
+          <button type="button" class="ed-mat-btn" data-material="copos"><strong>Copos</strong><em>nieve</em></button>
+        </div>
+
+        <div class="ed-section-label" style="margin-top:0.75rem;">Color Lacre</div>
+        <div class="ed-swatches">
+          <button type="button" class="ed-swatch is-active" data-seal-color="#b92b27" style="background:#b92b27" aria-label="Rojo lacre"></button>
+          <button type="button" class="ed-swatch" data-seal-color="#9e4732" style="background:#9e4732" aria-label="Terracota"></button>
+          <button type="button" class="ed-swatch" data-seal-color="#c98a8b" style="background:#c98a8b" aria-label="Rosa polvo"></button>
+          <button type="button" class="ed-swatch" data-seal-color="#d9a441" style="background:#d9a441" aria-label="Oro"></button>
+          <button type="button" class="ed-swatch" data-seal-color="#7c8f87" style="background:#7c8f87" aria-label="Salvia"></button>
+          <button type="button" class="ed-swatch" data-seal-color="#2f6b53" style="background:#2f6b53" aria-label="Abeto"></button>
+        </div>
+      </div>
+
+      <form id="create-tree-form" class="ed-form">
+        <div class="grid-2">
+          <label class="ed-field">
+            <span>Tu nombre</span>
+            <input id="owner-name" type="text" maxlength="80" required autocomplete="off" />
+          </label>
+          <label class="ed-field">
+            <span>Código secreto</span>
+            <input id="secret-code" type="password" maxlength="32" required autocomplete="off" />
+          </label>
+        </div>
+        <button type="submit" class="ed-cta">Siguiente: crear árbol y códigos</button>
+        <p id="create-error" class="ed-error hidden"></p>
       </form>
 
-      <div id="codes-result" class="codes-box hidden">
-        <h2>Guarda tus códigos de acceso</h2>
-        <p class="warning-text">
-          Si pierdes el código secreto, no podrás abrir las cartas el 24 de diciembre.
-        </p>
-
-        <div class="code-row">
-          <span>Código secreto (NO compartir):</span>
-          <strong id="out-secret"></strong>
-        </div>
-        <div class="code-row">
-          <span>Código del árbol (compartible):</span>
-          <strong id="out-public"></strong>
-        </div>
-        <div class="code-row">
-          <span>Enlace para amigos/familia:</span>
-          <input id="out-link" type="text" readonly />
-        </div>
-
-        <div class="actions-row">
-          <button id="download-card-btn" type="button" class="btn-secondary">Guardar como imagen</button>
-          <a id="go-tree-link" href="#" class="btn-primary">Ir a mi árbol</a>
+      <div id="codes-result" class="ed-codes hidden">
+        <strong>Guarda tus códigos</strong>
+        <p class="ed-warning">Sin tu código secreto no podrás abrir las cartas el 24 de diciembre (8:00 AM CDMX).</p>
+        <div>Secreto: <code id="out-secret"></code></div>
+        <div>Código del árbol: <code id="out-public"></code></div>
+        <input id="out-link" type="text" readonly />
+        <div class="ed-actions">
+          <button id="download-card-btn" type="button" class="ed-btn-secondary">Guardar como imagen</button>
+          <a id="go-tree-link" href="#" class="ed-btn-primary">Ir al árbol</a>
         </div>
       </div>
-    </section>
-  </main>
+
+      <section class="ed-metrics" aria-label="Tráfico acumulado">
+        <span>Consultas: <strong id="global-visits">0</strong></span>
+        <span>Usos: <strong id="global-uses">0</strong></span>
+      </section>
+
+      <footer class="ed-footer">
+        <span>Creadora · BTS SIO SLAM</span>
+        <span>
+          <a id="creator-github" href="https://github.com/TU-USUARIO" target="_blank" rel="noopener noreferrer">GitHub</a>
+          ·
+          <a id="creator-linkedin" href="https://www.linkedin.com/in/tu-perfil" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </span>
+      </footer>
+    </aside>
+  </div>
 
   <script type="module" src="js/create-tree.js"></script>
-  <script type="module" src="js/tree-visual.js"></script>
 </body>
 </html>

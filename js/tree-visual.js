@@ -1,76 +1,5 @@
-const PALETTES = {
-  pino:   ["#14532d", "#166534", "#15803d", false],
-  nevado: ["#1e4d3b", "#26614a", "#2f7559", true],
-  aurora: ["#0f2c59", "#16427a", "#1d5b9e", true]
-};
-
-const ORNAMENT_COLORS = {
-  clasicas: ["#f4c430", "#eab308", "#fde047"],
-  perlas:   ["#f8fafc", "#e2e8f0", "#bae6fd"],
-  neon:     ["#5ce1e6", "#e879f9", "#38bdf8"]
-};
-
-const LIGHT_COLORS = {
-  calidas:     ["#fef08a", "#fdba74", "#fde047"],
-  multicromas: ["#ef4444", "#22c55e", "#3b82f6", "#facc15"],
-  hielo:       ["#67e8f9", "#22d3ee", "#a5f3fc"]
-};
-
-const SLOTS = [
-  { x: 140, y: 88 }, { x: 112, y: 114 }, { x: 168, y: 114 },
-  { x: 96, y: 168 },  { x: 140, y: 162 }, { x: 184, y: 168 },
-  { x: 76, y: 242 },  { x: 120, y: 236 }, { x: 162, y: 240 }, { x: 204, y: 244 }
-];
-
-export function renderTreeSvg(svgId, config = {}) {
-  const svg = document.getElementById(svgId);
-  if (!svg) return;
-
-  const [t1, t2, t3, snow] = PALETTES[config.color || "pino"] || PALETTES.pino;
-  const tier1 = svg.querySelector("#tree-tier-1");
-  const tier2 = svg.querySelector("#tree-tier-2");
-  const tier3 = svg.querySelector("#tree-tier-3");
-  if (tier1) tier1.setAttribute("fill", t1);
-  if (tier2) tier2.setAttribute("fill", t2);
-  if (tier3) tier3.setAttribute("fill", t3);
-
-  const snowCaps = svg.querySelector("#tree-snow-caps");
-  if (snowCaps) snowCaps.classList.toggle("hidden", !snow);
-
-  const lightsLayer = svg.querySelector("#tree-lights-layer");
-  const ornamentsLayer = svg.querySelector("#tree-ornaments-layer");
-  if (lightsLayer) {
-    lightsLayer.textContent = "";
-    const lColors = LIGHT_COLORS[config.lightType || "calidas"] || LIGHT_COLORS.calidas;
-    SLOTS.forEach((pt, i) => {
-      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", String(pt.x + (i % 2 === 0 ? -12 : 12)));
-      c.setAttribute("cy", String(pt.y - 10));
-      c.setAttribute("r", "4");
-      c.setAttribute("fill", lColors[i % lColors.length]);
-      c.setAttribute("class", "tree-light");
-      c.style.animationDelay = `${(i * 0.22).toFixed(2)}s`;
-      lightsLayer.appendChild(c);
-    });
-  }
-
-  if (ornamentsLayer) {
-    ornamentsLayer.textContent = "";
-    const oColors = ORNAMENT_COLORS[config.ornamentType || "clasicas"] || ORNAMENT_COLORS.clasicas;
-    SLOTS.slice(0, 7).forEach((pt, i) => {
-      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", String(pt.x));
-      c.setAttribute("cy", String(pt.y));
-      c.setAttribute("r", "7");
-      c.setAttribute("fill", oColors[i % oColors.length]);
-      c.setAttribute("stroke", "#fff");
-      c.setAttribute("stroke-width", "1.2");
-      ornamentsLayer.appendChild(c);
-    });
-  }
-}
-
 import * as THREE from "./three.module.js";
+import { pickAllowed, pickHexColor, ALLOWED } from "./security.js";
 
 const PATTERN_CACHE = new Map();
 
@@ -137,35 +66,28 @@ function createPatternTexture(kind, hexColor) {
   return tex;
 }
 
-function buildBoxGeometry(shape) {
+function buildGeometry(shape) {
   switch (shape) {
-    case "alta":
-      return new THREE.BoxGeometry(0.95, 1.85, 0.95);
-    case "plana":
-      return new THREE.BoxGeometry(1.5, 0.42, 1.25);
-    case "sombrerera":
-      return new THREE.CylinderGeometry(0.88, 0.88, 1.05, 36);
-    case "cubo":
-    default:
-      return new THREE.BoxGeometry(1.18, 1.18, 1.18);
+    case "alta": return new THREE.BoxGeometry(0.95, 1.85, 0.95);
+    case "plana": return new THREE.BoxGeometry(1.5, 0.42, 1.25);
+    case "sombrerera": return new THREE.CylinderGeometry(0.88, 0.88, 1.05, 36);
+    default: return new THREE.BoxGeometry(1.18, 1.18, 1.18);
   }
 }
 
 function buildMaterial(materialKey, colorHex) {
   const isPattern = ["lunares", "rayas", "escoces", "copos", "holografico"].includes(materialKey);
   const map = isPattern ? createPatternTexture(materialKey, colorHex) : null;
-
   const presets = {
-    mate:        { color: colorHex, roughness: 0.92, metalness: 0.04 },
-    brillante:   { color: colorHex, roughness: 0.22, metalness: 0.12 },
-    metalizado:  { color: colorHex, roughness: 0.24, metalness: 0.85 },
+    mate: { color: colorHex, roughness: 0.92, metalness: 0.04 },
+    brillante: { color: colorHex, roughness: 0.22, metalness: 0.12 },
+    metalizado: { color: colorHex, roughness: 0.24, metalness: 0.85 },
     holografico: { map, roughness: 0.2, metalness: 0.65 },
-    lunares:     { map, roughness: 0.55, metalness: 0.1 },
-    rayas:       { map, roughness: 0.48, metalness: 0.12 },
-    escoces:     { map, roughness: 0.78, metalness: 0.06 },
-    copos:       { map, roughness: 0.6, metalness: 0.08 }
+    lunares: { map, roughness: 0.55, metalness: 0.1 },
+    rayas: { map, roughness: 0.48, metalness: 0.12 },
+    escoces: { map, roughness: 0.78, metalness: 0.06 },
+    copos: { map, roughness: 0.6, metalness: 0.08 }
   };
-
   return new THREE.MeshStandardMaterial(presets[materialKey] || presets.brillante);
 }
 
@@ -173,67 +95,62 @@ export function createEditorialTreeScene(containerEl, initialState = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
 
-  containerEl.innerHTML = "";
+  containerEl.textContent = "";
   containerEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   camera.position.set(0, 2.5, 9.5);
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xd6d1c7, 1.15);
-  scene.add(hemi);
-
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd6d1c7, 1.15));
   const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.75);
   keyLight.position.set(5, 9, 6);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.6);
+  const rimLight = new THREE.DirectionalLight(0x5ce1e6, 1.05);
   rimLight.position.set(-6, 4, -5);
   scene.add(rimLight);
 
   const root = new THREE.Group();
   scene.add(root);
 
-  // Pedestal circular tipo foto[cite: 3]
   const baseDisc = new THREE.Mesh(
     new THREE.CylinderGeometry(3.4, 3.55, 0.34, 64),
     new THREE.MeshStandardMaterial({ color: 0xebe6dc, roughness: 0.85 })
   );
   baseDisc.position.y = -0.17;
-  baseDisc.receiveShadow = true;
   root.add(baseDisc);
 
-  // Tronco y capas del árbol
+  const holoRing = new THREE.Mesh(
+    new THREE.TorusGeometry(3.85, 0.025, 16, 120),
+    new THREE.MeshStandardMaterial({ color: 0x5ce1e6, emissive: 0x22d3ee, emissiveIntensity: 0.85, metalness: 0.85, roughness: 0.2 })
+  );
+  holoRing.rotation.x = Math.PI / 2.25;
+  holoRing.position.y = 0.05;
+  root.add(holoRing);
+
   const trunk = new THREE.Mesh(
     new THREE.CylinderGeometry(0.28, 0.36, 0.85, 20),
     new THREE.MeshStandardMaterial({ color: 0x6b4733, roughness: 0.85 })
   );
   trunk.position.y = 0.42;
-  trunk.castShadow = true;
   root.add(trunk);
 
   const treeMat = new THREE.MeshStandardMaterial({ color: 0x4f7d68, roughness: 0.72 });
-  const tiers = [
+  [
     { rTop: 0.15, rBot: 2.15, h: 1.55, y: 1.45 },
-    { rTop: 0.12, rBot: 1.72, h: 1.4,  y: 2.45 },
-    { rTop: 0.1,  rBot: 1.28, h: 1.25, y: 3.35 },
+    { rTop: 0.12, rBot: 1.72, h: 1.4, y: 2.45 },
+    { rTop: 0.1, rBot: 1.28, h: 1.25, y: 3.35 },
     { rTop: 0.06, rBot: 0.82, h: 1.05, y: 4.15 }
-  ];
-  tiers.forEach((t) => {
+  ].forEach((t) => {
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(t.rTop, t.rBot, t.h, 36), treeMat);
     cone.position.y = t.y;
-    cone.castShadow = true;
-    cone.receiveShadow = true;
     root.add(cone);
   });
 
-  // Estrella dorada
   const star = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.36, 0),
     new THREE.MeshStandardMaterial({ color: 0xd4a238, metalness: 0.55, roughness: 0.28 })
@@ -241,8 +158,8 @@ export function createEditorialTreeScene(containerEl, initialState = {}) {
   star.position.y = 4.95;
   root.add(star);
 
-  // Esferas decorativas en el árbol
-  const bulbColors = [0xd64545, 0xe8b84b, 0x3b82f6, 0xf8fafc];
+  const bulbMeshes = [];
+  const defaultBulbs = [0xd64545, 0xe8b84b, 0x3b82f6, 0xf8fafc];
   for (let i = 0; i < 24; i++) {
     const angle = i * 1.15;
     const hRatio = i / 24;
@@ -250,125 +167,121 @@ export function createEditorialTreeScene(containerEl, initialState = {}) {
     const r = (1 - hRatio * 0.72) * 1.78;
     const bulb = new THREE.Mesh(
       new THREE.SphereGeometry(0.11, 14, 14),
-      new THREE.MeshStandardMaterial({ color: bulbColors[i % bulbColors.length], roughness: 0.25 })
+      new THREE.MeshStandardMaterial({ color: defaultBulbs[i % defaultBulbs.length], roughness: 0.25 })
     );
     bulb.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
     root.add(bulb);
+    bulbMeshes.push(bulb);
   }
 
-  // Cajas de regalo alrededor del pedestal
-  const sideGifts = [
+  [
     { x: -1.85, z: 0.85, s: 0.62, c: 0xc86d6d },
-    { x: 1.9,   z: 0.75, s: 0.56, c: 0x567d6b },
-    { x: 0.95,  z: 1.85, s: 0.52, c: 0xb88b4a },
-    { x: -0.9,  z: 1.95, s: 0.48, c: 0x8ea3b0 }
-  ];
-  sideGifts.forEach((g) => {
-    const box = new THREE.Mesh(
-      new THREE.BoxGeometry(g.s, g.s, g.s),
-      new THREE.MeshStandardMaterial({ color: g.c, roughness: 0.65 })
-    );
+    { x: 1.9, z: 0.75, s: 0.56, c: 0x567d6b },
+    { x: 0.95, z: 1.85, s: 0.52, c: 0xb88b4a },
+    { x: -0.9, z: 1.95, s: 0.48, c: 0x8ea3b0 }
+  ].forEach((g) => {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(g.s, g.s, g.s), new THREE.MeshStandardMaterial({ color: g.c, roughness: 0.65 }));
     box.position.set(g.x, g.s / 2, g.z);
-    box.castShadow = true;
     root.add(box);
   });
 
-  // Caja protagonista configurable (forma + material + color lacre)
-  let state = {
-    shape: initialState.shape || "cubo",
-    material: initialState.material || "brillante",
-    color: initialState.color || "#b92b27"
+  const snowCount = 320;
+  const snowPos = new Float32Array(snowCount * 3);
+  for (let i = 0; i < snowCount; i++) {
+    snowPos[i * 3] = (Math.random() - 0.5) * 14;
+    snowPos[i * 3 + 1] = Math.random() * 10;
+    snowPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+  }
+  const snowGeo = new THREE.BufferGeometry();
+  snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+  const snowPoints = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xe0f7ff, size: 0.09, transparent: true, opacity: 0.85 }));
+  scene.add(snowPoints);
+
+  let boxState = {
+    shape: pickAllowed(initialState.shape, ALLOWED.shape, "cubo"),
+    material: pickAllowed(initialState.material, ALLOWED.material, "brillante"),
+    color: pickHexColor(initialState.color, "#b92b27")
   };
 
   const heroGroup = new THREE.Group();
   heroGroup.position.set(0.25, 1.45, 1.55);
   root.add(heroGroup);
 
-  let heroMesh = new THREE.Mesh(buildBoxGeometry(state.shape), buildMaterial(state.material, state.color));
-  heroMesh.castShadow = true;
+  let heroMesh = new THREE.Mesh(buildGeometry(boxState.shape), buildMaterial(boxState.material, boxState.color));
   heroGroup.add(heroMesh);
 
   const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.35, metalness: 0.4 });
-  const ribbonV = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.24, 1.24), ribbonMat);
-  const ribbonH = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.16, 1.24), ribbonMat);
-  heroGroup.add(ribbonV, ribbonH);
+  heroGroup.add(
+    new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.24, 1.24), ribbonMat),
+    new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.16, 1.24), ribbonMat)
+  );
 
-  function updateBox(nextState) {
-    state = { ...state, ...nextState };
+  function updateBox(next = {}) {
+    boxState = {
+      shape: pickAllowed(next.shape ?? boxState.shape, ALLOWED.shape, "cubo"),
+      material: pickAllowed(next.material ?? boxState.material, ALLOWED.material, "brillante"),
+      color: pickHexColor(next.color ?? boxState.color, "#b92b27")
+    };
     heroGroup.remove(heroMesh);
     heroMesh.geometry.dispose();
-    heroMesh = new THREE.Mesh(buildBoxGeometry(state.shape), buildMaterial(state.material, state.color));
-    heroMesh.castShadow = true;
+    heroMesh = new THREE.Mesh(buildGeometry(boxState.shape), buildMaterial(boxState.material, boxState.color));
     heroGroup.add(heroMesh);
+  }
+
+  function updateTree(next = {}) {
+    const colorMap = { pino: 0x4f7d68, nevado: 0x8fb8ad, aurora: 0x2b6cb0 };
+    const bulbMap = { clasicas: [0xd64545, 0xe8b84b, 0xf8fafc], perlas: [0xf8fafc, 0xe2e8f0, 0xbae6fd], neon: [0x5ce1e6, 0xc084fc, 0x38bdf8] };
+    const lightMap = { calidas: 0xffe599, multicromas: 0xff6b8b, hielo: 0x5ce1e6 };
+
+    const tc = pickAllowed(next.color, ALLOWED.treeColor, "pino");
+    const ot = pickAllowed(next.ornamentType, ALLOWED.ornamentType, "clasicas");
+    const lt = pickAllowed(next.lightType, ALLOWED.lightType, "calidas");
+
+    treeMat.color.setHex(colorMap[tc]);
+    const palette = bulbMap[ot];
+    bulbMeshes.forEach((m, idx) => m.material.color.setHex(palette[idx % palette.length]));
+    rimLight.color.setHex(lightMap[lt]);
   }
 
   function resize() {
     const w = containerEl.clientWidth || 600;
-    const h = containerEl.clientHeight || 460;
+    const h = containerEl.clientHeight || 480;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   }
-
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(containerEl);
 
   const clock = new THREE.Clock();
   let frameId = 0;
-
   function tick() {
     frameId = requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
     root.rotation.y = Math.sin(t * 0.35) * 0.28;
+    holoRing.rotation.z = t * 0.22;
     star.rotation.y = t * 1.1;
     heroGroup.position.y = 1.45 + Math.sin(t * 2.1) * 0.06;
+
+    const arr = snowGeo.attributes.position.array;
+    for (let i = 0; i < snowCount; i++) {
+      arr[i * 3 + 1] -= 0.022;
+      arr[i * 3] += Math.sin(t + i) * 0.004;
+      if (arr[i * 3 + 1] < -0.5) arr[i * 3 + 1] = 8.5;
+    }
+    snowGeo.attributes.position.needsUpdate = true;
     renderer.render(scene, camera);
   }
   tick();
 
   return {
     updateBox,
+    updateTree,
     dispose() {
       cancelAnimationFrame(frameId);
       ro.disconnect();
       renderer.dispose();
     }
   };
-}
-
-
-export function renderHangedSlots(layerId, count) {
-  const layer = document.getElementById(layerId);
-  if (!layer) return;
-  layer.textContent = "";
-  const total = Math.min(count, SLOTS.length);
-  for (let i = 0; i < total; i++) {
-    const pt = SLOTS[i];
-    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rect.setAttribute("x", String(pt.x - 10));
-    rect.setAttribute("y", String(pt.y - 8));
-    rect.setAttribute("width", "20");
-    rect.setAttribute("height", "16");
-    rect.setAttribute("rx", "3");
-    rect.setAttribute("fill", "#fffaf0");
-    rect.setAttribute("stroke", "#f4c430");
-    rect.setAttribute("stroke-width", "2");
-    layer.appendChild(rect);
-  }
-}
-
-export function bindSwatchSelectors(onChange) {
-  document.querySelectorAll(".swatch-row").forEach((row) => {
-    const targetId = row.dataset.target;
-    const hiddenInput = document.getElementById(targetId);
-    row.querySelectorAll(".swatch").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        row.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        if (hiddenInput) hiddenInput.value = btn.dataset.value || "";
-        onChange();
-      });
-    });
-  });
 }
