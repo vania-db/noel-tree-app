@@ -101,3 +101,28 @@ document.getElementById("unlock-tree-form").addEventListener("submit", async (e)
     listEl.appendChild(div);
   });
 });
+import { createEditorialTreeScene } from "./tree-visual.js";
+
+const stage = document.getElementById("editorial-3d-stage");
+const sceneApi = createEditorialTreeScene(stage, {
+  shape: "cubo",
+  material: "brillante",
+  color: "#b92b27"
+});
+
+const current = { shape: "cubo", material: "brillante", color: "#b92b27" };
+
+function bindGroup(selector, key) {
+  document.querySelectorAll(selector).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(selector).forEach((el) => el.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      current[key] = btn.dataset.value;
+      sceneApi.updateBox(current);
+    });
+  });
+}
+
+bindGroup("[data-shape]", "shape");
+bindGroup("[data-material]", "material");
+bindGroup("[data-seal-color]", "color");
