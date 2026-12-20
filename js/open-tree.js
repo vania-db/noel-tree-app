@@ -1,4 +1,18 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { renderTreeSvg, renderHangedSlots } from "./tree-visual.js";
+
+let currentTreeConfig = { color: "pino", ornamentType: "clasicas", lightType: "calidas" };
+let hangedCount = 0;
+
+function refreshTreeVisual() {
+  renderTreeSvg("hang-tree-svg", currentTreeConfig);
+  renderHangedSlots("hang-slots-layer", hangedCount);
+  const countEl = document.getElementById("hang-count");
+  if (countEl) countEl.textContent = String(hangedCount);
+}
+
+refreshTreeVisual();
+
 
 const params = new URLSearchParams(location.search);
 const treeCode = (params.get("t") || "demo").toLowerCase();

@@ -30,6 +30,21 @@ function downloadCodeCard(owner, secretCode, publicCode, link) {
   a.click();
 }
 
+
+import { renderTreeSvg, bindSwatchSelectors } from "./tree-visual.js";
+
+function syncLiveTree() {
+  renderTreeSvg("live-tree-svg", {
+    color: document.getElementById("tree-color")?.value || "pino",
+    ornamentType: document.getElementById("ornament-type")?.value || "clasicas",
+    lightType: document.getElementById("light-type")?.value || "calidas"
+  });
+}
+
+bindSwatchSelectors(syncLiveTree);
+syncLiveTree();
+
+
 const form = document.getElementById("create-tree-form");
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
