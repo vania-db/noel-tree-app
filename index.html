@@ -32,15 +32,115 @@
           <input id="secret-code" type="text" maxlength="32" placeholder="Ej. MI-CLAVE-26" required />
         </label>
 
-        <div class="grid-3">
-          <label>
-            Color del árbol
-            <select id="tree-color">
-              <option value="pino">Verde pino</option>
-              <option value="nevado">Verde nevado</option>
-              <option value="aurora">Azul aurora</option>
-            </select>
-          </label>
+
+
+        <div class="tree-builder-grid">
+  <div class="tree-preview-stage" aria-label="Vista previa del árbol">
+    <svg id="live-tree-svg" viewBox="0 0 280 340" role="img" aria-label="Árbol de Navidad interactivo">
+      <ellipse cx="140" cy="316" rx="72" ry="12" fill="rgba(0,0,0,0.35)" />
+      <rect x="122" y="272" width="36" height="40" rx="5" fill="#6b3e26" />
+      <polygon id="tree-tier-3" points="140,145 48,282 232,282" fill="#15803d" />
+      <polygon id="tree-tier-2" points="140,86 68,204 212,204" fill="#166534" />
+      <polygon id="tree-tier-1" points="140,34 88,124 192,124" fill="#14532d" />
+      <g id="tree-snow-caps" class="hidden">
+        <path d="M98,108 Q140,122 182,108" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+        <path d="M78,188 Q140,206 202,188" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
+      </g>
+      <g id="tree-lights-layer"></g>
+      <g id="tree-ornaments-layer"></g>
+      <polygon points="140,12 147,28 164,28 150,38 155,54 140,44 125,54 130,38 116,28 133,28" fill="#f4c430" />
+    </svg>
+  </div>
+
+  <div class="tree-controls">
+    <div class="swatch-group">
+      <span class="group-label">Árbol</span>
+      <div class="swatch-row" data-target="tree-color">
+        <button type="button" class="swatch active" data-value="pino">🌲 Pino</button>
+        <button type="button" class="swatch" data-value="nevado">❄️ Nevado</button>
+        <button type="button" class="swatch" data-value="aurora">🌌 Aurora</button>
+      </div>
+    </div>
+
+    <div class="swatch-group">
+      <span class="group-label">Esferas</span>
+      <div class="swatch-row" data-target="ornament-type">
+        <button type="button" class="swatch active" data-value="clasicas">🟡 Clásicas</button>
+        <button type="button" class="swatch" data-value="perlas">⚪ Perlas</button>
+        <button type="button" class="swatch" data-value="neon">💎 Holo</button>
+      </div>
+    </div>
+
+    <div class="swatch-group">
+      <span class="group-label">Luces</span>
+      <div class="swatch-row" data-target="light-type">
+        <button type="button" class="swatch active" data-value="calidas">✨ Cálidas</button>
+        <button type="button" class="swatch" data-value="multicromas">🌈 Multi</button>
+        <button type="button" class="swatch" data-value="hielo">🩵 Cian</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Inputs ocultos para mantener compatibilidad con create-tree.js -->
+<input type="hidden" id="tree-color" value="pino" />
+<input type="hidden" id="ornament-type" value="clasicas" />
+<input type="hidden" id="light-type" value="calidas" />
+
+
+<div class="tree-builder-grid">
+  <div class="tree-preview-stage" aria-label="Vista previa del árbol">
+    <svg id="live-tree-svg" viewBox="0 0 280 340" role="img" aria-label="Árbol de Navidad interactivo">
+      <ellipse cx="140" cy="316" rx="72" ry="12" fill="rgba(0,0,0,0.35)" />
+      <rect x="122" y="272" width="36" height="40" rx="5" fill="#6b3e26" />
+      <polygon id="tree-tier-3" points="140,145 48,282 232,282" fill="#15803d" />
+      <polygon id="tree-tier-2" points="140,86 68,204 212,204" fill="#166534" />
+      <polygon id="tree-tier-1" points="140,34 88,124 192,124" fill="#14532d" />
+      <g id="tree-snow-caps" class="hidden">
+        <path d="M98,108 Q140,122 182,108" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+        <path d="M78,188 Q140,206 202,188" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
+      </g>
+      <g id="tree-lights-layer"></g>
+      <g id="tree-ornaments-layer"></g>
+      <polygon points="140,12 147,28 164,28 150,38 155,54 140,44 125,54 130,38 116,28 133,28" fill="#f4c430" />
+    </svg>
+  </div>
+
+  <div class="tree-controls">
+    <div class="swatch-group">
+      <span class="group-label">Árbol</span>
+      <div class="swatch-row" data-target="tree-color">
+        <button type="button" class="swatch active" data-value="pino">🌲 Pino</button>
+        <button type="button" class="swatch" data-value="nevado">❄️ Nevado</button>
+        <button type="button" class="swatch" data-value="aurora">🌌 Aurora</button>
+      </div>
+    </div>
+
+    <div class="swatch-group">
+      <span class="group-label">Esferas</span>
+      <div class="swatch-row" data-target="ornament-type">
+        <button type="button" class="swatch active" data-value="clasicas">🟡 Clásicas</button>
+        <button type="button" class="swatch" data-value="perlas">⚪ Perlas</button>
+        <button type="button" class="swatch" data-value="neon">💎 Holo</button>
+      </div>
+    </div>
+
+    <div class="swatch-group">
+      <span class="group-label">Luces</span>
+      <div class="swatch-row" data-target="light-type">
+        <button type="button" class="swatch active" data-value="calidas">✨ Cálidas</button>
+        <button type="button" class="swatch" data-value="multicromas">🌈 Multi</button>
+        <button type="button" class="swatch" data-value="hielo">🩵 Cian</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Inputs ocultos para mantener compatibilidad con create-tree.js -->
+<input type="hidden" id="tree-color" value="pino" />
+<input type="hidden" id="ornament-type" value="clasicas" />
+<input type="hidden" id="light-type" value="calidas" />
+
 
           <label>
             Tipo de esferas

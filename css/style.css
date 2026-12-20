@@ -48,3 +48,88 @@ input, select, textarea {
 .letters-list { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .letter-item { padding: 1rem; border-radius: 12px; background: #fffaf0; color: #16232e; }
 .hidden { display: none !important; }
+
+.tree-builder-grid,
+.hang-visual-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+@media (max-width: 640px) {
+  .tree-builder-grid,
+  .hang-visual-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tree-preview-stage {
+  background: radial-gradient(circle at 50% 25%, rgba(92, 225, 230, 0.16), rgba(7, 19, 29, 0.85));
+  border: 1px solid rgba(244, 196, 48, 0.28);
+  border-radius: 16px;
+  padding: 0.75rem;
+  text-align: center;
+}
+.tree-preview-stage svg {
+  width: 100%;
+  max-height: 270px;
+}
+
+.swatch-group { margin-bottom: 0.75rem; }
+.group-label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+.swatch-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.swatch {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(7, 19, 29, 0.7);
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.swatch.active {
+  border-color: var(--gold);
+  background: rgba(244, 196, 48, 0.22);
+  color: #fff;
+  font-weight: 700;
+}
+
+.object-preview-card {
+  background: rgba(7, 19, 29, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 1rem;
+  text-align: center;
+}
+.obj-preview {
+  margin: 0.5rem auto;
+  width: 140px;
+  height: 120px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--obj-color, #d62828);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s ease, border-radius 0.25s ease, box-shadow 0.25s ease;
+}
+.obj-preview.shape-redondeada { border-radius: 999px; }
+.obj-preview.shape-estrella { transform: rotate(-4deg) scale(1.04); }
+.obj-preview.mat-metal { box-shadow: 0 0 22px rgba(244, 196, 48, 0.45); }
+.obj-preview.style-holo { outline: 2px solid var(--cyan); }
+.obj-icon { font-size: 2.6rem; }
+.obj-meta { font-size: 0.78rem; color: #e2e8f0; }
+
+@keyframes blinkLight {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.tree-light { animation: blinkLight 1.8s ease-in-out infinite; }

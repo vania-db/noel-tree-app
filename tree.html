@@ -32,6 +32,28 @@
           <input id="sender-name" type="text" maxlength="80" required />
         </label>
 
+        <div class="hang-visual-layout">
+  <div class="tree-preview-stage compact">
+    <svg id="hang-tree-svg" viewBox="0 0 280 340" role="img" aria-label="Árbol con cartas colgadas">
+      <rect x="122" y="272" width="36" height="40" rx="5" fill="#6b3e26" />
+      <polygon points="140,145 48,282 232,282" fill="#15803d" />
+      <polygon points="140,86 68,204 212,204" fill="#166534" />
+      <polygon points="140,34 88,124 192,124" fill="#14532d" />
+      <g id="hang-slots-layer"></g>
+    </svg>
+    <p class="caption">Objetos colgados: <strong id="hang-count">0</strong></p>
+  </div>
+
+  <div class="object-preview-card">
+    <span class="group-label">Vista previa del objeto</span>
+    <div id="object-preview" class="obj-preview style-clasico mat-papel shape-estandar fin-lazo-oro">
+      <div id="obj-icon" class="obj-icon">✉️</div>
+      <div id="obj-meta" class="obj-meta">Sobre · Clásico · Papel</div>
+    </div>
+  </div>
+</div>
+
+
         <div class="grid-2">
           <label>
             Objeto en el árbol
